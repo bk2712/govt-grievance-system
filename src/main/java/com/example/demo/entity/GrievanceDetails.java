@@ -28,6 +28,7 @@ public class GrievanceDetails {
     private String description;
     @Column(name = "department_id")
     private Integer deptId;
+    @Enumerated(EnumType.STRING)
     private GrievancePriority priority;
     @Enumerated(EnumType.STRING)
     private ApplicationStatus status;

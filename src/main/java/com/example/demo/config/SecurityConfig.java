@@ -27,6 +27,7 @@ public class SecurityConfig {
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+                        .requestMatchers("/api/v1/webhook").permitAll()
                         .requestMatchers("/api/v1/grievance/submit").authenticated()
                         .anyRequest().permitAll()
                 )

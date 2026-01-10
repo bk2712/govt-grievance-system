@@ -117,11 +117,20 @@
 			<version>2.13.0</version>
 		</dependency>
 
+		<!-- THIS IS THE DEPENDENCY FOR PAYMENTS-->
+		<!-- https://mvnrepository.com/artifact/com.stripe/stripe-java -->
+		<dependency>
+			<groupId>com.stripe</groupId>
+			<artifactId>stripe-java</artifactId>
+			<version>31.2.0-beta.1</version>
+		</dependency>
 
-
-
-
-
+		<!-- THIS IS THE DEPENDENCY FOR JRXML FILE  -->
+		<dependency>
+			<groupId>net.sf.jasperreports</groupId>
+			<artifactId>jasperreports</artifactId>
+			<version>6.21.0</version>
+		</dependency>
 	</dependencies>
 
 	<build>
