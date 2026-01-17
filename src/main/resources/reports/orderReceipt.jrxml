@@ -1,5 +1,4 @@
 <?xml version="1.0" encoding="UTF-8"?>
-
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports"
               xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
               xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports
@@ -15,6 +14,7 @@
 
     <!-- ================= PARAMETERS ================= -->
     <parameter name="ORDER_ID" class="java.lang.String"/>
+    <parameter name="HEADER_IMAGE" class="java.io.InputStream"/>
 
     <!-- ================= QUERY ================= -->
     <queryString>
@@ -31,7 +31,7 @@
             t.amount,
             SUM(t.amount) OVER () AS total_amount
         FROM transactions t
-        JOIN user_applications ua ON ua.id= t.application_id
+        JOIN user_applications ua ON ua.id = t.application_id
         JOIN users u ON u.id = ua.user_id
         WHERE t.id = CAST($P{ORDER_ID} AS UUID)
         ]]>
@@ -51,20 +51,28 @@
 
     <!-- ================= TITLE ================= -->
     <title>
-        <band height="90">
+        <band height="160">
+
+            <!-- Header Image (Centered, full width) -->
+            <image>
+                <reportElement x="0" y="0" width="515" height="80"/>
+                <imageExpression class="java.io.InputStream">
+                    <![CDATA[$P{HEADER_IMAGE}]]>
+                </imageExpression>
+            </image>
 
             <!-- Order Receipt -->
             <staticText>
-                <reportElement x="0" y="0" width="515" height="35"/>
+                <reportElement x="0" y="90" width="515" height="30"/>
                 <textElement textAlignment="Center">
-                    <font size="18" isBold="true" isItalic="true"/>
+                    <font size="18" isBold="true"/>
                 </textElement>
                 <text><![CDATA[Order Receipt]]></text>
             </staticText>
 
-            <!-- Department Title -->
+            <!-- Department -->
             <staticText>
-                <reportElement x="0" y="40" width="515" height="25"/>
+                <reportElement x="0" y="120" width="515" height="25"/>
                 <textElement textAlignment="Center">
                     <font size="13" isBold="true"/>
                 </textElement>
@@ -78,51 +86,33 @@
     <pageHeader>
         <band height="90">
 
-            <!-- Order No -->
             <staticText>
                 <reportElement x="0" y="0" width="100" height="20"/>
-                <textElement>
-                    <font isBold="true"/>
-                </textElement>
+                <textElement><font isBold="true"/></textElement>
                 <text><![CDATA[Order No:]]></text>
             </staticText>
             <textField>
                 <reportElement x="100" y="0" width="200" height="20"/>
-                <textElement>
-                    <font isBold="true"/>
-                </textElement>
                 <textFieldExpression><![CDATA[$F{order_no}]]></textFieldExpression>
             </textField>
 
-            <!-- Order Date -->
             <staticText>
                 <reportElement x="0" y="25" width="100" height="20"/>
-                <textElement>
-                    <font isBold="true"/>
-                </textElement>
+                <textElement><font isBold="true"/></textElement>
                 <text><![CDATA[Order Date:]]></text>
             </staticText>
             <textField>
                 <reportElement x="100" y="25" width="200" height="20"/>
-                <textElement>
-                    <font isBold="true"/>
-                </textElement>
                 <textFieldExpression><![CDATA[$F{order_date}]]></textFieldExpression>
             </textField>
 
-            <!-- Applicant Name -->
             <staticText>
                 <reportElement x="0" y="50" width="100" height="20"/>
-                <textElement>
-                    <font isBold="true"/>
-                </textElement>
+                <textElement><font isBold="true"/></textElement>
                 <text><![CDATA[Applicant:]]></text>
             </staticText>
             <textField>
                 <reportElement x="100" y="50" width="300" height="20"/>
-                <textElement>
-                    <font isBold="true"/>
-                </textElement>
                 <textFieldExpression><![CDATA[$F{applicant_name}]]></textFieldExpression>
             </textField>
 
@@ -132,51 +122,53 @@
     <!-- ================= COLUMN HEADER ================= -->
     <columnHeader>
         <band height="25">
-            <!-- Description Header -->
+
             <staticText>
-                <reportElement x="0" y="0" width="395" height="25" mode="Opaque" backcolor="#D3D3D3"/>
-                <textElement textAlignment="Left">
-                    <font isBold="true"/>
-                </textElement>
+                <reportElement x="120" y="0" width="275" height="25"/>
+                <textElement><font isBold="true"/></textElement>
                 <text><![CDATA[Description]]></text>
             </staticText>
 
-            <!-- Vertical line -->
             <line>
                 <reportElement x="395" y="0" width="1" height="25"/>
             </line>
 
-            <!-- Amount Header -->
             <staticText>
-                <reportElement x="396" y="0" width="119" height="25" mode="Opaque" backcolor="#D3D3D3"/>
+                <reportElement x="396" y="0" width="119" height="25"/>
                 <textElement textAlignment="Right">
                     <font isBold="true"/>
                 </textElement>
                 <text><![CDATA[Amount]]></text>
             </staticText>
+
         </band>
     </columnHeader>
 
     <!-- ================= DETAIL ================= -->
     <detail>
-        <band height="20">
-            <!-- Description -->
-            <textField>
-                <reportElement x="0" y="0" width="395" height="20"/>
+        <band height="40" splitType="Stretch">
+
+            <!-- Description (AUTO-WRAP & STRETCH) -->
+            <textField isStretchWithOverflow="true">
+                <reportElement x="120" y="0" width="275" height="40" positionType="Float"/>
+                <textElement>
+                    <font size="10"/>
+                </textElement>
                 <textFieldExpression><![CDATA[$F{description}]]></textFieldExpression>
             </textField>
 
-            <!-- Vertical line -->
             <line>
-                <reportElement x="395" y="0" width="1" height="20"/>
+                <reportElement x="395" y="0" width="1" height="40" positionType="Float"/>
             </line>
 
-            <!-- Amount -->
             <textField>
-                <reportElement x="396" y="0" width="119" height="20"/>
-                <textElement textAlignment="Right"/>
+                <reportElement x="396" y="0" width="119" height="40" positionType="Float"/>
+                <textElement textAlignment="Right">
+                    <font size="10"/>
+                </textElement>
                 <textFieldExpression><![CDATA[$F{amount}]]></textFieldExpression>
             </textField>
+
         </band>
     </detail>
 
@@ -188,37 +180,26 @@
                 <reportElement x="0" y="0" width="515" height="1"/>
             </line>
 
-            <!-- Total -->
             <staticText>
                 <reportElement x="300" y="10" width="95" height="20"/>
-                <textElement>
-                    <font isBold="true"/>
-                </textElement>
+                <textElement><font isBold="true"/></textElement>
                 <text><![CDATA[Total:]]></text>
             </staticText>
 
             <textField>
-                <reportElement x="395" y="10" width="120" height="20"/>
-                <textElement textAlignment="Right">
-                    <font isBold="true"/>
-                </textElement>
+                <reportElement x="396" y="10" width="119" height="20"/>
+                <textElement textAlignment="Right"/>
                 <textFieldExpression><![CDATA[$F{total_amount}]]></textFieldExpression>
             </textField>
 
-            <!-- Payment Status -->
             <staticText>
                 <reportElement x="0" y="40" width="150" height="20"/>
-                <textElement>
-                    <font isBold="true"/>
-                </textElement>
+                <textElement><font isBold="true"/></textElement>
                 <text><![CDATA[Payment Status:]]></text>
             </staticText>
 
             <textField>
                 <reportElement x="150" y="40" width="200" height="20"/>
-                <textElement>
-                    <font isBold="true"/>
-                </textElement>
                 <textFieldExpression><![CDATA[$F{payment_status}]]></textFieldExpression>
             </textField>
 

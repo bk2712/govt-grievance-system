@@ -24,6 +24,7 @@ public class OrderReceiptServiceImpl {
         try {
             ClassPathResource resource =
                     new ClassPathResource("reports/orderReceipt.jrxml");
+            InputStream headerImage = getClass().getResourceAsStream("/static/receipt_header.png");
             InputStream jrxmlInputStream = resource.getInputStream();
 
             JasperReport jasperReport =
@@ -31,6 +32,7 @@ public class OrderReceiptServiceImpl {
 
             Map<String, Object> parameters = new HashMap<>();
             parameters.put("ORDER_ID", orderId);
+            parameters.put("HEADER_IMAGE", headerImage);
 
             connection = dataSource.getConnection();
 

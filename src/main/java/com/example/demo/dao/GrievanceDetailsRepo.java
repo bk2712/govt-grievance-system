@@ -17,7 +17,7 @@ import java.util.UUID;
 
 @Repository
 public interface GrievanceDetailsRepo extends JpaRepository<GrievanceDetails, UUID> {
-    @Query("SELECT gd from GrievanceDetails gd where gd.users.id= :userId")
+    @Query("SELECT gd from GrievanceDetails gd where gd.users.id= :userId order by gd.createdAt desc")
     List<GrievanceDetails> getApplicationsForUser(@Param("userId") UUID userId);
 
     @Modifying

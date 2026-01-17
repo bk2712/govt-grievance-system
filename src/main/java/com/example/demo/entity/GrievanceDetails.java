@@ -3,6 +3,7 @@ package com.example.demo.entity;
 import com.example.demo.entity.enums.ApplicationStatus;
 import com.example.demo.entity.enums.GrievancePriority;
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
 import lombok.Data;
 
@@ -20,7 +21,7 @@ public class GrievanceDetails {
 
     @ManyToOne
     @JoinColumn(name = "user_id", referencedColumnName = "id", nullable = false)
-    @JsonIgnore
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     private Users users;
     @Column(columnDefinition = "TEXT")
     private String title;
