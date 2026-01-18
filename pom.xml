@@ -131,7 +131,15 @@
 			<artifactId>jasperreports</artifactId>
 			<version>6.21.0</version>
 		</dependency>
+
+
+		<!-- THIS IS THE DEPENDENCY FOR OAUTH-->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-oauth2-client</artifactId>
+		</dependency>
 	</dependencies>
+
 
 	<build>
 		<!-- 1️⃣ Resources section to copy files from src/main/resources -->
