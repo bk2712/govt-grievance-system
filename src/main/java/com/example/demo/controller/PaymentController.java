@@ -1,5 +1,6 @@
 package com.example.demo.controller;
 
+import com.example.demo.dao.TransactionRepo;
 import com.example.demo.entity.ProductRequestForStripe;
 import com.example.demo.entity.StripeResponse;
 import com.example.demo.service.StripePaymentService;
@@ -14,6 +15,9 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.Map;
+import java.util.UUID;
+
 @RestController
 @RequestMapping("/api/v1")
 @Tag(name = "payment", description = "Stripe checkout + webhook + PDF receipt")
@@ -22,9 +26,19 @@ public class PaymentController {
     private static final Logger LOG = LoggerFactory.getLogger(PaymentController.class);
 
     private final StripePaymentService stripePaymentService;
+    private final TransactionRepo transactionRepo;
 
-    public PaymentController(StripePaymentService stripePaymentService) {
+    public PaymentController(StripePaymentService stripePaymentService, TransactionRepo transactionRepo) {
         this.stripePaymentService = stripePaymentService;
+        this.transactionRepo = transactionRepo;
+    }
+
+    @Operation(summary = "Payment status for a grievance — used by the UI to pick Pay-now vs Download-receipt")
+    @SecurityRequirement(name = "bearer-jwt")
+    @GetMapping("/grievance/{grievanceId}/payment-status")
+    public Map<String, Object> paymentStatus(@PathVariable("grievanceId") String grievanceId) {
+        boolean paid = transactionRepo.existsByApplicationId(UUID.fromString(grievanceId));
+        return Map.of("paid", paid, "grievanceId", grievanceId);
     }
 
     @Operation(summary = "Create a Stripe checkout session for the given grievance")

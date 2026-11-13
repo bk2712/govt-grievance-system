@@ -12,4 +12,7 @@ import java.util.UUID;
 public interface TransactionRepo extends JpaRepository<Transactions, UUID> {
     @Query("Select t.id from Transactions t where t.applicationId.id= :applicationId")
     UUID getIdByApplicationId(@Param("applicationId") UUID applicationId);
+
+    @Query("select (count(t) > 0) from Transactions t where t.applicationId.id = :applicationId")
+    boolean existsByApplicationId(@Param("applicationId") UUID applicationId);
 }

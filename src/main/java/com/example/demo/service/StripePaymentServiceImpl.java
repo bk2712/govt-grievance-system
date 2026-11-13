@@ -71,8 +71,8 @@ public class StripePaymentServiceImpl implements StripePaymentService {
 
         SessionCreateParams params = SessionCreateParams.builder()
                 .setMode(SessionCreateParams.Mode.PAYMENT)
-                .setSuccessUrl(frontendProps.baseUrl() + "/citizen/dashboard?payment=success")
-                .setCancelUrl(frontendProps.baseUrl() + "/citizen/dashboard?payment=cancel")
+                .setSuccessUrl(frontendProps.baseUrl() + "/payment/success?gid=" + productRequestForStripe.getGrievanceId())
+                .setCancelUrl(frontendProps.baseUrl() + "/payment/cancel?gid=" + productRequestForStripe.getGrievanceId())
                 .putMetadata("grievanceId", productRequestForStripe.getGrievanceId())
                 .addLineItem(lineItem)
                 .build();
