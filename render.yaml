@@ -1,0 +1,77 @@
+# Render blueprint for the Spring Boot backend.
+# See: https://render.com/docs/blueprint-spec
+#
+# Deploy flow:
+#   1. Push this file to the repo's deployed branch on GitHub.
+#   2. In Render -> New -> Blueprint, select this repo. Render reads this file.
+#   3. Set the env vars listed under envVars (values come from Render's dashboard;
+#      the ones below without `value` are prompted at deploy time).
+#   4. Flyway V1..V6 runs automatically on first boot against Neon.
+#
+# Free tier notes:
+#   - 512 MB RAM is enough for Spring Boot + Lettuce + Hikari with the default JVM flags.
+#   - The service sleeps after 15 min idle; first request after sleep takes ~45 s cold start.
+#   - Render provides HTTPS on *.onrender.com automatically; no TLS config needed.
+services:
+  - type: web
+    name: govt-grievance-api
+    runtime: docker
+    plan: free
+    region: oregon
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: prod
+      - key: JAVA_TOOL_OPTIONS
+        # WHY: cap heap so 512 MB plan has headroom for metaspace + stacks
+        value: "-Xmx350m -XX:MaxMetaspaceSize=128m"
+      # ---- Values set manually in Render dashboard (secrets) ----
+      # WHY: these variable names match the ${PLACEHOLDERS} in application-prod.properties
+      # and application.properties. Do not rename without touching those files.
+      - key: DB_URL
+        # jdbc:postgresql://<neon-host>/<db>?sslmode=require
+        sync: false
+      - key: DB_USERNAME
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      # Upstash redis — split host/port/password instead of single URL.
+      - key: REDIS_HOST
+        sync: false
+      - key: REDIS_PORT
+        value: "6379"
+      - key: REDIS_PASSWORD
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: STRIPE_SECRET_KEY
+        sync: false
+      - key: STRIPE_WEBHOOK_SECRET
+        sync: false
+      - key: AI_SERVICE_URL
+        sync: false
+      - key: AI_SERVICE_TOKEN
+        sync: false
+      - key: FRONTEND_BASE_URL
+        sync: false
+      - key: CORS_ALLOWED_ORIGINS
+        sync: false
+      - key: GOOGLE_OAUTH_CLIENT_ID
+        sync: false
+      - key: GOOGLE_OAUTH_CLIENT_SECRET
+        sync: false
+      - key: GITHUB_OAUTH_CLIENT_ID
+        sync: false
+      - key: GITHUB_OAUTH_CLIENT_SECRET
+        sync: false
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false
+      - key: MAIL_USERNAME
+        sync: false
+      - key: MAIL_PASSWORD
+        sync: false
