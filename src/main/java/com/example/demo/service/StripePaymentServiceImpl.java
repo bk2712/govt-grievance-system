@@ -58,9 +58,11 @@ public class StripePaymentServiceImpl implements StripePaymentService {
                 .setName("Submit Grievance Form")
                 .build();
 
+        // WHY: 10000 paise = ₹100 (~$1.20). Stripe rejects anything below 50¢ USD equivalent,
+        // and ₹10 (previous value, 1000 paise) converted to only ~$0.11 → "amount_too_small".
         SessionCreateParams.LineItem.PriceData productPrice = SessionCreateParams.LineItem.PriceData.builder()
                 .setCurrency(stripeProps.currency())
-                .setUnitAmount(1000L)
+                .setUnitAmount(10000L)
                 .setProductData(productName)
                 .build();
 
@@ -89,7 +91,7 @@ public class StripePaymentServiceImpl implements StripePaymentService {
         stripeResponse.setSessionId(session.getId());
         stripeResponse.setSessionUrl(session.getUrl());
         LOG.info("Update status of transactions and all....   {}", productRequestForStripe.getGrievanceId());
-        postPaymentSteps(productRequestForStripe.getGrievanceId(), 1000.0);
+        postPaymentSteps(productRequestForStripe.getGrievanceId(), 10000.0);
         return stripeResponse;
     }
 
