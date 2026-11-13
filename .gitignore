@@ -31,3 +31,12 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### Env + secrets — NEVER commit ###
+.env
+.env.*
+!.env.example
+src/main/resources/setenv.sh
+*.log
+logs/
+

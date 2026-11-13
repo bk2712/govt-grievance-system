@@ -11,14 +11,15 @@ import java.sql.Timestamp;
 @Table(name = "otp_details")
 public class OtpDetails {
     @Id
-    @GeneratedValue(strategy = GenerationType.AUTO)
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id")
     private Integer id;
     @Column(name = "otp", nullable = false)
     private Integer otp;
     @Column(name = "otp_expiration_time")
     private Timestamp expirationTime;
-    @Column(name = "type")
+    @Enumerated(EnumType.STRING)
+    @Column(name = "type", length = 32)
     private OtpType type;
     @ManyToOne
     @JoinColumn(name = "user_id", nullable = false, referencedColumnName = "id")

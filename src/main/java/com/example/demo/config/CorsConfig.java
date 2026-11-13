@@ -1,31 +1,37 @@
 package com.example.demo.config;
 
+import com.example.demo.config.properties.CorsProperties;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.web.servlet.config.annotation.CorsRegistry;
-import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
+import java.util.List;
+
+/**
+ * Env-driven CORS so prod can tighten origins without rebuilding.
+ * Headers restricted to what the UI actually sends; credentials enabled for OAuth cookie flow.
+ */
 @Configuration
 public class CorsConfig {
-    private static final Logger LOG= LoggerFactory.getLogger(CorsConfig.class);
 
+    private static final Logger LOG = LoggerFactory.getLogger(CorsConfig.class);
 
     @Bean
-    public WebMvcConfigurer corsConfigurer() {
-        LOG.info("Cors are now enabled Man!!!");
-        return new WebMvcConfigurer() {
-            @Override
-            public void addCorsMappings(CorsRegistry registry) {
-                LOG.info("Registry ===> {}", registry);
+    public UrlBasedCorsConfigurationSource corsConfigurationSource(CorsProperties props) {
+        LOG.info("CORS allowed origins: {}", props.allowedOrigins());
+        CorsConfiguration cors = new CorsConfiguration();
+        cors.setAllowedOrigins(props.allowedOrigins());
+        cors.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
+        cors.setAllowedHeaders(List.of("Authorization", "Content-Type", "X-Trace-Id", "X-Requested-With"));
+        cors.setExposedHeaders(List.of("X-Trace-Id", "Retry-After", "X-RateLimit-Remaining"));
+        cors.setAllowCredentials(true);
+        cors.setMaxAge(3600L);
 
-                registry.addMapping("/**")
-                        .allowedOrigins("http://localhost:5173") // FE is running at this port
-                        .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS") // allowed http method
-                        .allowedHeaders("Authorization", "Content-Type") // allowed headers
-                        .allowCredentials(true); // if this is set as false then authoriation headers and session will not be shared by browser even if it is set in FE code
-            }
-        };
+        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+        source.registerCorsConfiguration("/**", cors);
+        return source;
     }
 }

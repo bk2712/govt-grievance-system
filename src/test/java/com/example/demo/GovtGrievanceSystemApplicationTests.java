@@ -1,13 +1,12 @@
 package com.example.demo;
 
 import org.junit.jupiter.api.Test;
-import org.springframework.boot.test.context.SpringBootTest;
 
-@SpringBootTest
-class GovtGrievanceSystemApplicationTests {
+/** Verifies the Spring context loads with Flyway migrations against real Postgres + Redis. */
+class GovtGrievanceSystemApplicationTests extends AbstractIntegrationTest {
 
-	@Test
-	void contextLoads() {
-	}
-
+    @Test
+    void contextLoads() {
+        // Container boots + Flyway migrates + all beans wire correctly => this test passes.
+    }
 }

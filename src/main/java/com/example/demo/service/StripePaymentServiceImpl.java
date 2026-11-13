@@ -1,5 +1,7 @@
 package com.example.demo.service;
 
+import com.example.demo.config.properties.FrontendProperties;
+import com.example.demo.config.properties.StripeProperties;
 import com.example.demo.dao.GrievanceDetailsRepo;
 import com.example.demo.dao.TransactionRepo;
 import com.example.demo.entity.GrievanceDetails;
@@ -18,8 +20,6 @@ import com.stripe.param.checkout.SessionCreateParams;
 import jakarta.transaction.Transactional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
@@ -29,47 +29,50 @@ import java.time.format.DateTimeFormatter;
 import java.util.UUID;
 
 @Service
-public class StripePaymentServiceImpl implements StripePaymentService{
+public class StripePaymentServiceImpl implements StripePaymentService {
 
-    @Value("${stripe.secretKey}")
-    private String secretKey;
+    private final StripeProperties stripeProps;
+    private final FrontendProperties frontendProps;
+    private final GrievanceDetailsRepo grievanceDetailsRepo;
+    private final TransactionRepo transactionRepo;
+    private final OrderReceiptServiceImpl orderReceiptService;
 
-    @Value("${stripe.webhookSecret}")
-    private String webhookSecretKey;
-
-    @Autowired
-    GrievanceDetailsRepo grievanceDetailsRepo;
-
-    @Autowired
-    TransactionRepo transactionRepo;
-
-    @Autowired
-    OrderReceiptServiceImpl orderReceiptService;
+    public StripePaymentServiceImpl(StripeProperties stripeProps,
+                                    FrontendProperties frontendProps,
+                                    GrievanceDetailsRepo grievanceDetailsRepo,
+                                    TransactionRepo transactionRepo,
+                                    OrderReceiptServiceImpl orderReceiptService) {
+        this.stripeProps = stripeProps;
+        this.frontendProps = frontendProps;
+        this.grievanceDetailsRepo = grievanceDetailsRepo;
+        this.transactionRepo = transactionRepo;
+        this.orderReceiptService = orderReceiptService;
+    }
 
     private static final Logger LOG = LoggerFactory.getLogger(StripePaymentServiceImpl.class);
 
     @Override
     public StripeResponse initiatePayment(ProductRequestForStripe productRequestForStripe) {
-        Stripe.apiKey= secretKey;
-        SessionCreateParams.LineItem.PriceData.ProductData productName= SessionCreateParams.LineItem.PriceData.ProductData.builder()
+        Stripe.apiKey = stripeProps.secretKey();
+        SessionCreateParams.LineItem.PriceData.ProductData productName = SessionCreateParams.LineItem.PriceData.ProductData.builder()
                 .setName("Submit Grievance Form")
                 .build();
 
-        SessionCreateParams.LineItem.PriceData productPrice= SessionCreateParams.LineItem.PriceData.builder()
-                .setCurrency("USD")
-                .setUnitAmount(Long.valueOf("1000"))
+        SessionCreateParams.LineItem.PriceData productPrice = SessionCreateParams.LineItem.PriceData.builder()
+                .setCurrency(stripeProps.currency())
+                .setUnitAmount(1000L)
                 .setProductData(productName)
                 .build();
 
-        SessionCreateParams.LineItem lineItem= SessionCreateParams.LineItem.builder()
-                .setQuantity(Long.valueOf(1))
+        SessionCreateParams.LineItem lineItem = SessionCreateParams.LineItem.builder()
+                .setQuantity(1L)
                 .setPriceData(productPrice)
                 .build();
 
-        SessionCreateParams params= SessionCreateParams.builder()
+        SessionCreateParams params = SessionCreateParams.builder()
                 .setMode(SessionCreateParams.Mode.PAYMENT)
-                .setSuccessUrl("http://localhost:5173/dashboard")
-                .setCancelUrl("http://localhost:5173/failure")
+                .setSuccessUrl(frontendProps.baseUrl() + "/citizen/dashboard?payment=success")
+                .setCancelUrl(frontendProps.baseUrl() + "/citizen/dashboard?payment=cancel")
                 .putMetadata("grievanceId", productRequestForStripe.getGrievanceId())
                 .addLineItem(lineItem)
                 .build();
@@ -96,7 +99,7 @@ public class StripePaymentServiceImpl implements StripePaymentService{
         Event event;
 
         try {
-            event = Webhook.constructEvent(payload, sigHeader, webhookSecretKey);
+            event = Webhook.constructEvent(payload, sigHeader, stripeProps.webhookSecret());
         } catch (Exception e) {
             return ResponseEntity.badRequest().body("Invalid signature");
         }
