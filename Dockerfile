@@ -28,9 +28,11 @@ USER spring
 
 COPY --from=builder /build/app.jar /app/app.jar
 
-# Render routes external traffic to $PORT; Spring reads server.port from env.
-ENV SERVER_PORT=8080
+# Render routes external traffic to its own $PORT (default 10000 for web services).
+# Spring reads --server.port off the command line so the runtime PORT wins over any
+# baked-in SERVER_PORT. Fallback 8080 for local Docker runs.
 EXPOSE 8080
+EXPOSE 10000
 
 # WHY: ExitOnOutOfMemoryError makes Render restart on OOM instead of thrashing.
-ENTRYPOINT ["sh", "-c", "java $JAVA_TOOL_OPTIONS -XX:+ExitOnOutOfMemoryError -jar /app/app.jar"]
+ENTRYPOINT ["sh", "-c", "java $JAVA_TOOL_OPTIONS -XX:+ExitOnOutOfMemoryError -jar /app/app.jar --server.port=${PORT:-8080}"]
