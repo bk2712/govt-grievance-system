@@ -32,6 +32,7 @@ public class RateLimitProvider {
     private final String redisHost;
     private final int redisPort;
     private final String redisPassword;
+    private final boolean redisSsl;
 
     private RedisClient redisClient;
     private StatefulRedisConnection<byte[], byte[]> connection;
@@ -40,11 +41,13 @@ public class RateLimitProvider {
     public RateLimitProvider(RateLimitProperties props,
                              @Value("${spring.data.redis.host:localhost}") String redisHost,
                              @Value("${spring.data.redis.port:6379}") int redisPort,
-                             @Value("${spring.data.redis.password:}") String redisPassword) {
+                             @Value("${spring.data.redis.password:}") String redisPassword,
+                             @Value("${spring.data.redis.ssl.enabled:false}") boolean redisSsl) {
         this.props = props;
         this.redisHost = redisHost;
         this.redisPort = redisPort;
         this.redisPassword = redisPassword;
+        this.redisSsl = redisSsl;
     }
 
     @PostConstruct
@@ -52,6 +55,11 @@ public class RateLimitProvider {
         RedisURI.Builder builder = RedisURI.builder().withHost(redisHost).withPort(redisPort);
         if (redisPassword != null && !redisPassword.isBlank()) {
             builder.withPassword(redisPassword.toCharArray());
+        }
+        // WHY: Upstash (and most managed Redis) is TLS-only — without this, Lettuce opens
+        // a plaintext socket and the server closes it immediately ("Connection closed prematurely").
+        if (redisSsl) {
+            builder.withSsl(true);
         }
         redisClient = RedisClient.create(builder.build());
         // WHY: Bucket4j's LettuceBasedProxyManager is parameterised on the key type —
